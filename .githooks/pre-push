@@ -1,0 +1,28 @@
+#!/bin/sh
+# Git provides one line per updated ref. Never validate a different checkout.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+base=$(git rev-parse --verify -q HEAD^ || git hash-object -t tree /dev/null)
+if [ "$#" -gt 0 ]; then
+  check=false
+  while read -r ref oid dest previous; do
+    case "$oid" in *[!0]*) ;; *) continue ;; esac
+    if [ "$(git rev-parse "$oid^{commit}")" != "$(git rev-parse HEAD)" ]; then
+      echo "Push one checked-out revision at a time." >&2
+      exit 1
+    fi
+    if "$check" || ! git cat-file -e "$previous^{commit}" 2>/dev/null; then
+      base=$(git hash-object -t tree /dev/null)
+    else
+      base=$previous
+    fi
+    check=true
+  done
+  "$check" || exit 0
+fi
+git diff --quiet HEAD -- || { echo "Commit or set aside tracked changes before pushing." >&2; exit 1; }
+if ! git diff --quiet "$base" HEAD -- CHANGELOG.md; then
+  echo "CHANGELOG.md is maintained at merge. Remove it from this push." >&2
+  exit 1
+fi
+echo "Changelog gate passed"

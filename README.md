@@ -80,3 +80,6 @@ To contribute, please read the contribution guidelines: [Contributing to Terrafo
 
 Issues on GitHub are intended to be related to bugs or feature requests with provider codebase. See https://www.terraform.io/docs/extend/community/index.html for a list of community resources to ask questions about Terraform.
 
+## Local push checks
+
+Run `git config --local core.hooksPath .githooks` once in each clone. Run `.githooks/pre-push` to check a clean committed checkout by hand. Checks run on the pushing machine. This fork checks the proposed push for changes to the maintainer-owned CHANGELOG.md. No issue or PR bot runs.
